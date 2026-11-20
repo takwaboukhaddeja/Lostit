@@ -1,0 +1,16 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Private configuration
+.env
+
+# Local database
+instance/*.db
+
+# Uploaded images
+uploads/*
+!uploads/.gitkeep
