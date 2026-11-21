@@ -1,0 +1,42 @@
+
+{% extends "base.html" %}
+
+{% block title %}Log In | Lostit{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <h1>Welcome Back!</h1>
+        <p>Log in to your Lostit account.</p>
+
+        <form class="auth-form">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                       placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit">Log In</button>
+
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account?
+            <a href="{{ url_for('main.register') }}">Create one</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

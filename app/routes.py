@@ -105,3 +105,11 @@ def report():
         success_message=success_message
     )
 
+
+@main.route("/register")
+def register():
+    return render_template("register.html")
+
+@main.route("/login")
+def login():
+    return render_template("login.html")
