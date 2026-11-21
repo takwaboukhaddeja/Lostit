@@ -6,6 +6,7 @@ db = SQLAlchemy()
 
 def create_app():
     app = Flask(__name__)
+    app.config["SECRET_KEY"] = "dev-only-change-this-before-deployment"
 
     # Database configuration
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lostit.db"

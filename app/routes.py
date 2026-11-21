@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request
-
+from app import db
+from app.models import User
+from werkzeug.security import generate_password_hash
 main = Blueprint("main", __name__)
 
 
@@ -106,9 +108,64 @@ def report():
     )
 
 
-@main.route("/register")
+
+@main.route("/register", methods=["GET", "POST"])
 def register():
+    if request.method == "POST":
+
+        # Get information from the registration form
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        # Check that all fields are completed
+        if not all([username, email, password, confirm_password]):
+            return render_template(
+                "register.html",
+                error_message="Please complete all fields."
+            )
+
+        # Check password confirmation
+        if password != confirm_password:
+            return render_template(
+                "register.html",
+                error_message="Passwords do not match."
+            )
+
+        # Check whether username or email already exists
+        existing_user = User.query.filter(
+            (User.username == username) |
+            (User.email == email)
+        ).first()
+
+        if existing_user:
+            return render_template(
+                "register.html",
+                error_message="Username or email is already registered."
+            )
+
+        # Hash the password
+        hashed_password = generate_password_hash(password)
+
+        # Create a new user
+        new_user = User(
+            username=username,
+            email=email,
+            password_hash=hashed_password
+        )
+
+        # Save the user in the database
+        db.session.add(new_user)
+        db.session.commit()
+
+        return render_template(
+            "register.html",
+            success_message="Your account was created successfully!"
+        )
+
     return render_template("register.html")
+
 
 @main.route("/login")
 def login():
