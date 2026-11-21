@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | Lostit{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+
+    <div class="dashboard-header">
+        <h1>Welcome Back!</h1>
+        <p>Manage your Lostit activity from one place.</p>
+    </div>
+
+    <div class="dashboard-actions">
+
+        <a href="{{ url_for('main.report') }}" class="dashboard-card">
+            <h2>Report an Item</h2>
+            <p>Report something you've lost or found.</p>
+        </a>
+
+        <a href="{{ url_for('main.items') }}" class="dashboard-card">
+            <h2>Browse Items</h2>
+            <p>Explore lost and found reports.</p>
+        </a>
+
+    </div>
+
+    <div class="dashboard-content">
+
+        <h2>My Recent Reports</h2>
+
+        <p>You haven't submitted any reports yet.</p>
+
+        <h2>My Claims</h2>
+
+        <p>You don't have any claims yet.</p>
+
+    </div>
+
+</section>
+
+{% endblock %}
