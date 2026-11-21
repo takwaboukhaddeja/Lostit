@@ -32,6 +32,50 @@ def items():
 
     return render_template("items.html", items=sample_items)
 
+@main.route("/items/<int:item_id>")
+def item_detail(item_id):
+
+    sample_items = [
+        {
+            "id": 1,
+            "title": "Black Wallet",
+            "category": "Accessories",
+            "description": "A black leather wallet lost near the city center.",
+            "color": "Black",
+            "location": "Tunis",
+            "type": "Lost"
+        },
+        {
+            "id": 2,
+            "title": "Blue Backpack",
+            "category": "Bags",
+            "description": "A blue backpack found near the university.",
+            "color": "Blue",
+            "location": "Sousse",
+            "type": "Found"
+        },
+        {
+            "id": 3,
+            "title": "Silver Keys",
+            "category": "Personal Items",
+            "description": "A set of silver keys with a small keychain.",
+            "color": "Silver",
+            "location": "Tunis",
+            "type": "Lost"
+        }
+    ]
+
+    item = next(
+        (item for item in sample_items if item["id"] == item_id),
+        None
+    )
+
+    if item is None:
+        return "Item not found", 404
+
+    return render_template("item_detail.html", item=item)
+
+
 
 @main.route("/report", methods=["GET", "POST"])
 def report():
