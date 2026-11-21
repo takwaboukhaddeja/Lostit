@@ -1,21 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foundly - Lost and Found</title>
-</head>
 
-<body>
+{% extends "base.html" %}
 
-    <h1>Welcome to Foundly!</h1>
+{% block title %}Home | Lostit{% endblock %}
 
-    <p>Lost something? Found something? Let's reconnect people with their belongings.</p>
+{% block content %}
 
-    <h2>How can we help you?</h2>
+<section class="hero">
 
-    <button>I Lost Something</button>
-    <button>I Found Something</button>
+    <div class="hero-content">
 
-</body>
-</html>
+        <p class="hero-label">LOST SOMETHING? FOUND SOMETHING?</p>
+
+        <h1>Every lost item deserves <span>a way home.</span></h1>
+
+        <p class="hero-description">
+            Foundly connects people who have lost their belongings
+            with those who have found them. Let's bring things back
+            to where they belong.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#" class="primary-button">I Lost Something</a>
+            <a href="#" class="secondary-button">I Found Something</a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
