@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Report an Item | Lostit{% endblock %}
+
+{% block content %}
+
+<section class="report-section">
+
+    <div class="report-header">
+        <h1>Report an Item</h1>
+        <p>Help someone find what they've lost, or report something you've found.</p>
+    </div>
+    {% if success_message %}
+    <div class="success-message">
+        {{ success_message }}
+    </div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="error-message">
+        {{ error_message }}
+    </div>
+    {% endif %}
+    <form class="report-form" method="POST" action="{{ url_for('main.report') }}">
+
+        <div class="form-group">
+            <label for="report_type">What are you reporting?</label>
+            <select id="report_type" name="report_type" required>
+                <option value="">Choose an option</option>
+                <option value="Lost">I lost something</option>
+                <option value="Found">I found something</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Item name</label>
+            <input type="text" id="title" name="title" placeholder="Example: Black wallet" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Choose a category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Bags">Bags</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Documents">Documents</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" placeholder="Describe the item..."
+                required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="color">Color</label>
+            <input type="text" id="color" name="color" placeholder="Example: Black">
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" placeholder="Where was it lost or found?" required>
+        </div>
+
+        <div class="form-group">
+            <label for="event_date">Date</label>
+            <input type="date" id="event_date" name="event_date" required>
+        </div>
+
+        <button type="submit" class="primary-button">
+            Submit Report
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

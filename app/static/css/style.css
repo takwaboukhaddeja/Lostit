@@ -255,3 +255,121 @@ footer {
         font-size: 28px;
     }
 }
+
+/* REPORT FORM PAGE */
+
+.report-section {
+    padding: 60px 20px;
+    min-height: 75vh;
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
+}
+
+.report-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.report-header h1 {
+    font-size: 36px;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.report-header p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.report-form {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #172554;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+    background-color: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.report-form button {
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+@media (max-width: 768px) {
+
+    .report-section {
+        padding: 40px 15px;
+    }
+
+    .report-header h1 {
+        font-size: 28px;
+    }
+
+    .report-form {
+        padding: 22px;
+    }
+}
+
+/* FORM FEEDBACK MESSAGES */
+
+.success-message {
+    max-width: 650px;
+    margin: 0 auto 25px;
+    padding: 15px 20px;
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.error-message {
+    max-width: 650px;
+    margin: 0 auto 25px;
+    padding: 15px 20px;
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
