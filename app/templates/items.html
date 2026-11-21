@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Browse Items | Lostit{% endblock %}
+
+{% block content %}
+
+<section class="items-section">
+
+    <h1>Browse Lost & Found Items</h1>
+
+    <p>Explore items reported by our community.</p>
+
+    <div class="items-container">
+
+        {% for item in items %}
+
+        <div class="item-card">
+
+            <span class="item-type">{{ item.type }}</span>
+
+            <h2>{{ item.title }}</h2>
+
+            <p>Category: {{ item.category }}</p>
+
+            <p>Location: {{ item.location }}</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,14 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}Lostit{% endblock %}</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
@@ -18,9 +17,9 @@
             <a href="/" class="logo">Lostit<span>.</span></a>
 
             <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="#">Lost Items</a>
-                <a href="#">Found Items</a>
+                <a href="{{ url_for('main.home') }}">Home</a>
+                <a href="{{ url_for('main.items') }}">Lost Items</a>
+                <a href="{{ url_for('main.items') }}">Found Items</a>
                 <a href="#">About</a>
             </div>
 
@@ -37,8 +36,9 @@
 
     <footer>
 
-    <p>&copy; 2026 Lostit. Helping lost things find their way home.</p>
+        <p>&copy; 2026 Lostit. Helping lost things find their way home.</p>
     </footer>
 
 </body>
+
 </html>
