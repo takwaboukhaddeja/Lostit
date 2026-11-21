@@ -6,9 +6,9 @@
 
 <section class="items-section">
 
-    <h1>Browse Lost & Found Items</h1>
+    <h1>{{ page_title }}</h1>
 
-    <p>Explore items reported by our community.</p>
+    <p>{{ page_description }}</p>
 
     <div class="items-container">
 
@@ -16,14 +16,14 @@
 
         <div class="item-card">
 
-            <span class="item-type">{{ item.type }}</span>
+            <span class="item-type">{{ item.report_type }}</span>
 
             <h2>{{ item.title }}</h2>
 
             <p>Category: {{ item.category }}</p>
 
             <p>Location: {{ item.location }}</p>
-            <a href="{{ url_for('main.item_detail', item_id=loop.index) }}" class="details-link">
+            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="details-link">
                 View Details →
             </a>
 

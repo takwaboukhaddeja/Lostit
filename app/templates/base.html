@@ -19,19 +19,24 @@
 
             <div class="nav-links">
                 <a href="{{ url_for('main.home') }}">Home</a>
-                <a href="{{ url_for('main.items') }}">Lost Items</a>
-                <a href="{{ url_for('main.items') }}">Found Items</a>
+
+                <a href="{{ url_for('main.lost_items') }}">Lost Items</a>
+
+                <a href="{{ url_for('main.found_items') }}">Found Items</a>
+
+                {% if session.get('user_id') %}
                 <a href="{{ url_for('main.report') }}">Report an Item</a>
-                <a href="{{ url_for('main.login') }}">Log In</a>
-                
-                
+                <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                {% endif %}
+
                 <a href="#">About</a>
             </div>
 
-
             <div class="nav-actions">
+                {% if not session.get('user_id') %}
                 <a href="{{ url_for('main.login') }}" class="login-link">Log In</a>
                 <a href="{{ url_for('main.register') }}" class="nav-button">Get Started</a>
+                {% endif %}
             </div>
         </nav>
     </header>
