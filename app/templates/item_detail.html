@@ -12,7 +12,12 @@
         <span class="item-type">
             {{ item.report_type }}
         </span>
-
+        {% if item.image_filename %}
+    <div class="item-detail-image">
+        <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}"
+             alt="{{ item.title }}">
+    </div>
+{% endif %}
         <h1>{{ item.title }}</h1>
 
         <p><strong>Category:</strong> {{ item.category }}</p>

@@ -17,6 +17,12 @@
         <div class="item-card">
 
             <span class="item-type">{{ item.report_type }}</span>
+            {% if item.image_filename %}
+    <div class="item-card-image">
+        <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}"
+             alt="{{ item.title }}">
+    </div>
+{% endif %}
 
             <h2>{{ item.title }}</h2>
 
@@ -26,7 +32,6 @@
             <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="details-link">
                 View Details →
             </a>
-
         </div>
 
         {% endfor %}

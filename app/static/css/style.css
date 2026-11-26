@@ -634,3 +634,200 @@ footer {
     transform: translateY(-2px);
     box-shadow: 0 5px 12px rgba(220, 53, 69, 0.25);
 }
+
+
+/* Dashboard item action buttons */
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+/* Keep the delete form inline with the edit button */
+.item-actions form {
+    margin: 0;
+}
+
+/* Delete button styling */
+.delete-button {
+    display: inline-block;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 8px;
+    background-color: #dc3545;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.delete-button:hover {
+    background-color: #b02a37;
+}
+
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.item-actions form {
+    margin: 0;
+}
+
+.dashboard-action {
+    width: 150px;
+    height: 48px;
+    padding: 0;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.edit-action {
+    background-color: #2563eb;
+    color: white;
+}
+
+.edit-action:hover {
+    background-color: #1d4ed8;
+}
+
+.delete-action {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-action:hover {
+    background-color: #b02a37;
+}
+
+@media (max-width: 480px) {
+    .item-actions {
+        flex-wrap: wrap;
+    }
+}
+/* Item detail image */
+.item-detail-image {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto 25px;
+    text-align: center;
+}
+
+.item-detail-image img {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+}
+/* Item listing images */
+.item-card-image {
+    width: 100%;
+    height: 200px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.item-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+/* Dashboard report card images */
+.dashboard-content .item-card-image {
+    width: 100%;
+    height: 160px;
+    flex: 0 0 160px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: #f1f5f9;
+}
+
+.dashboard-content .item-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dashboard-content .no-image-placeholder {
+    width: 100%;
+    height: 100%;
+}
+
+/* Keep dashboard report cards consistent */
+.dashboard-content .items-container {
+    grid-auto-rows: 1fr;
+}
+
+.dashboard-content .item-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.dashboard-content .item-card p {
+    margin-bottom: 0;
+}
+
+.dashboard-content .item-actions {
+    margin-top: auto;
+}
+
+/* Edit report - current image preview */
+.edit-current-image {
+    width: 100%;
+    max-width: 420px;
+    padding: 12px;
+    margin-top: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.edit-current-image img {
+    display: block;
+    width: 100%;
+    height: 240px;
+    object-fit: contain;
+    background-color: white;
+    border-radius: 8px;
+}
+
+/* Edit report - image upload field */
+.report-form input[type="file"] {
+    padding: 12px;
+    background-color: #f8fafc;
+    border: 1px dashed #93c5fd;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.report-form input[type="file"]:hover {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+}
+
+.report-form .form-group small {
+    display: block;
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 13px;
+}

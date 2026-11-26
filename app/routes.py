@@ -1,11 +1,21 @@
 from datetime import date
-from flask import Blueprint, render_template, request, session, redirect, url_for
+from flask import Blueprint, render_template, request, session, redirect, url_for, current_app, send_from_directory
 from app import db
 from app.models import User, Item
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
+import os
+import uuid
+from werkzeug.utils import secure_filename
 main = Blueprint("main", __name__)
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
+
+def allowed_file(filename):
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
 
 def login_required(route_function):
     @wraps(route_function)
@@ -45,6 +55,17 @@ def get_sample_items():
 @main.route("/")
 def home():
     return render_template("index.html")
+@main.route("/uploads/<filename>")
+def uploaded_file(filename):
+    upload_folder = os.path.abspath(
+        os.path.join(
+            current_app.root_path,
+            "..",
+            current_app.config["UPLOAD_FOLDER"]
+        )
+    )
+
+    return send_from_directory(upload_folder, filename)
 
 @main.route("/items")
 def items():
@@ -96,14 +117,24 @@ def item_detail(item_id):
     return render_template("item_detail.html", item=item)
 
 
-@main.route("/report", methods=["GET", "POST"])
-@main.route("/report", methods=["GET", "POST"])
+
+
+
+@main.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
 @login_required
-def report():
+def edit_item(item_id):
+
+    item = db.session.get(Item, item_id)
+
+    if item is None:
+        return "Item not found", 404
+
+    # Make sure this report belongs to the logged-in user
+    if item.user_id != session["user_id"]:
+        return "You are not allowed to edit this report.", 403
 
     if request.method == "POST":
 
-        # Get information from the form
         report_type = request.form.get("report_type", "").strip()
         title = request.form.get("title", "").strip()
         category = request.form.get("category", "").strip()
@@ -112,33 +143,184 @@ def report():
         location = request.form.get("location", "").strip()
         event_date = request.form.get("event_date", "")
 
-        # Check required fields
+        if not all([
+            report_type, title, category,
+            description, location, event_date
+        ]):
+            return render_template(
+                "edit_item.html",
+                item=item,
+                error_message="Please complete all required fields."
+            )
+
+        if report_type not in ["Lost", "Found"]:
+            return render_template(
+                "edit_item.html",
+                item=item,
+                error_message="Please select a valid report type."
+            )
+
+        try:
+            event_date = date.fromisoformat(event_date)
+        except ValueError:
+            return render_template(
+                "edit_item.html",
+                item=item,
+                error_message="Please enter a valid date."
+            )
+
+        # Handle an optional replacement image
+        image = request.files.get("image")
+
+        if image and image.filename:
+            if not allowed_file(image.filename):
+                return render_template(
+                    "edit_item.html",
+                    item=item,
+                    error_message="Invalid image format. Please use JPG, PNG, or WEBP."
+                )
+
+            image_filename = secure_filename(image.filename)
+
+            # Give the uploaded image a unique filename
+            extension = image_filename.rsplit(".", 1)[1].lower()
+            unique_filename = f"{uuid.uuid4().hex}.{extension}"
+
+            upload_folder = os.path.abspath(
+                os.path.join(
+                    current_app.root_path,
+                    "..",
+                    current_app.config["UPLOAD_FOLDER"]
+                )
+            )
+
+            os.makedirs(upload_folder, exist_ok=True)
+
+            image.save(os.path.join(upload_folder, unique_filename))
+
+            # Remove the previous image after the new one is saved
+            if item.image_filename:
+                old_image_path = os.path.join(
+                    upload_folder,
+                    item.image_filename
+                )
+
+                if os.path.isfile(old_image_path):
+                    os.remove(old_image_path)
+
+            item.image_filename = unique_filename
+
+        # Update the existing database record
+        item.report_type = report_type
+        item.title = title
+        item.category = category
+        item.description = description
+        item.color = color
+        item.location = location
+        item.event_date = event_date
+
+        db.session.commit()
+
+        return redirect(url_for("main.dashboard"))
+
+    return render_template("edit_item.html", item=item)
+
+@main.route("/items/<int:item_id>/delete", methods=["POST"])
+@login_required
+def delete_item(item_id):
+
+    item = db.session.get(Item, item_id)
+
+    if item is None:
+        return "Item not found", 404
+
+    # Make sure this report belongs to the logged-in user
+    if item.user_id != session["user_id"]:
+        return "You are not allowed to delete this report.", 403
+
+    # Delete the report from the database
+    db.session.delete(item)
+    db.session.commit()
+
+    return redirect(url_for("main.dashboard"))
+
+
+@main.route("/report", methods=["GET", "POST"])
+@login_required
+def report():
+
+    if request.method == "POST":
+
+        report_type = request.form.get("report_type", "").strip()
+        title = request.form.get("title", "").strip()
+        category = request.form.get("category", "").strip()
+        description = request.form.get("description", "").strip()
+        color = request.form.get("color", "").strip()
+        location = request.form.get("location", "").strip()
+        event_date = request.form.get("event_date", "")
+
         if not all([
             report_type, title, category,
             description, location, event_date
         ]):
             return render_template(
                 "report.html",
-                error_message="Please complete all required fields."
+                error_message="Please complete all required fields.",
+                selected_type=report_type
             )
 
-        # Check report type
         if report_type not in ["Lost", "Found"]:
             return render_template(
                 "report.html",
-                error_message="Please select a valid report type."
+                error_message="Please select a valid report type.",
+                selected_type=report_type
             )
 
-        # Convert the date into a Python date object
         try:
             event_date = date.fromisoformat(event_date)
         except ValueError:
             return render_template(
                 "report.html",
-                error_message="Please enter a valid date."
+                error_message="Please enter a valid date.",
+                selected_type=report_type
             )
 
-        # Create the report
+        # Handle the optional image upload
+        image_file = request.files.get("image")
+        image_filename = None
+
+        if image_file and image_file.filename:
+
+            if not allowed_file(image_file.filename):
+                return render_template(
+                    "report.html",
+                    error_message="Invalid image format. Please use JPG, JPEG, PNG, or WEBP.",
+                    selected_type=report_type
+                )
+
+            original_filename = secure_filename(image_file.filename)
+            file_extension = original_filename.rsplit(".", 1)[1].lower()
+
+            # Generate a unique filename
+            image_filename = f"{uuid.uuid4().hex}.{file_extension}"
+
+            # Find the uploads folder
+            upload_folder = os.path.abspath(
+                os.path.join(
+                    current_app.root_path,
+                    "..",
+                    current_app.config["UPLOAD_FOLDER"]
+                )
+            )
+
+            os.makedirs(upload_folder, exist_ok=True)
+
+            # Save the image
+            image_file.save(
+                os.path.join(upload_folder, image_filename)
+            )
+
+        # Create the new database record
         new_item = Item(
             user_id=session["user_id"],
             title=title,
@@ -147,19 +329,28 @@ def report():
             color=color,
             location=location,
             report_type=report_type,
-            event_date=event_date
+            event_date=event_date,
+            image_filename=image_filename
         )
 
-        # Save the report in the database
         db.session.add(new_item)
         db.session.commit()
+    
 
         return render_template(
             "report.html",
             success_message="Your report was successfully saved!"
         )
 
-    return render_template("report.html")
+    selected_type = request.args.get("report_type", "")
+
+    if selected_type not in ["Lost", "Found"]:
+        selected_type = ""
+
+    return render_template(
+        "report.html",
+        selected_type=selected_type
+    )
 
 
 @main.route("/register", methods=["GET", "POST"])

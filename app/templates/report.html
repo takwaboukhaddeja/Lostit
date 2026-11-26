@@ -21,14 +21,20 @@
         {{ error_message }}
     </div>
     {% endif %}
-    <form class="report-form" method="POST" action="{{ url_for('main.report') }}">
+    <form class="report-form" method="POST" action="{{ url_for('main.report') }}" enctype="multipart/form-data">
 
         <div class="form-group">
             <label for="report_type">What are you reporting?</label>
             <select id="report_type" name="report_type" required>
                 <option value="">Choose an option</option>
-                <option value="Lost">I lost something</option>
-                <option value="Found">I found something</option>
+
+                <option value="Lost" {% if selected_type=="Lost" %}selected{% endif %}>
+                    I lost something
+                </option>
+
+                <option value="Found" {% if selected_type=="Found" %}selected{% endif %}>
+                    I found something
+                </option>
             </select>
         </div>
 
@@ -54,6 +60,11 @@
             <label for="description">Description</label>
             <textarea id="description" name="description" rows="4" placeholder="Describe the item..."
                 required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="image">Item Image (Optional)</label>
+            <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/webp">
+            <small>Accepted formats: JPG, PNG, WEBP. Maximum size: 5 MB.</small>
         </div>
 
         <div class="form-group">

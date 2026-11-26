@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Report | Lostit{% endblock %}
+
+{% block content %}
+
+<section class="report-section">
+    <div class="report-header">
+        <h1>Edit Your Report</h1>
+        <p>Update the information about your lost or found item.</p>
+    </div>
+
+    {% if error_message %}
+        <div class="error-message">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <form class="report-form" method="POST" enctype="multipart/form-data">
+
+        <div class="form-group">
+            <label for="report_type">Report Type</label>
+            <select id="report_type" name="report_type" required>
+                <option value="Lost"
+                    {% if item.report_type == "Lost" %}selected{% endif %}>
+                    I lost something
+                </option>
+                <option value="Found"
+                    {% if item.report_type == "Found" %}selected{% endif %}>
+                    I found something
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Item Name</label>
+            <input type="text" id="title" name="title"
+                   value="{{ item.title }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category"
+                   value="{{ item.category }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description"
+                      rows="4" required>{{ item.description }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="color">Color</label>
+            <input type="text" id="color" name="color"
+                   value="{{ item.color or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location"
+                   value="{{ item.location }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="event_date">Date</label>
+            <input type="date" id="event_date" name="event_date"
+                   value="{{ item.event_date.isoformat() }}" required>
+        </div>
+                <!-- Current item image -->
+        <div class="form-group">
+            <label>Current Item Image</label>
+
+            {% if item.image_filename %}
+                <div class="edit-current-image">
+                    <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}"
+                         alt="{{ item.title }}">
+                </div>
+            {% else %}
+                <p>No image has been uploaded for this item.</p>
+            {% endif %}
+        </div>
+
+        <!-- Replace item image -->
+        <div class="form-group">
+            <label for="image">Upload a New Image (Optional)</label>
+            <input type="file" id="image" name="image"
+                   accept="image/png, image/jpeg, image/webp">
+            <small>Accepted formats: JPG, PNG, WEBP. Maximum size: 5 MB.</small>
+        </div>
+        <button type="submit" class="primary-button">
+            Save Changes
+        </button>
+
+        <a href="{{ url_for('main.dashboard') }}" class="back-link">
+            Cancel
+        </a>
+
+    </form>
+</section>
+
+{% endblock %}

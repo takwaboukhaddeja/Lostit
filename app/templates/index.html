@@ -18,16 +18,17 @@
             to where they belong.
         </p>
 
-        <div class="hero-buttons">
-            <a href="{{ url_for('main.lost_items') }}" class="primary-button">
-                I Lost Something
-            </a>
+      <div class="hero-buttons">
+    <a href="{{ url_for('main.report', report_type='Lost') }}"
+       class="primary-button">
+        I Lost Something
+    </a>
 
-            <a href="{{ url_for('main.found_items') }}" class="secondary-button">
-                I Found Something
-            </a>
-        </div>
-
+    <a href="{{ url_for('main.report', report_type='Found') }}"
+       class="secondary-button">
+        I Found Something
+    </a>
+</div>
     </div>
 
 </section>
