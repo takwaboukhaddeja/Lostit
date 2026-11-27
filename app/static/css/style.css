@@ -736,10 +736,12 @@ footer {
 /* Item listing images */
 .item-card-image {
     width: 100%;
-    height: 200px;
+    height: 160px;
+    flex: 0 0 160px;
     margin-bottom: 15px;
     overflow: hidden;
     border-radius: 10px;
+    background-color: #f1f5f9;
 }
 
 .item-card-image img {
@@ -747,6 +749,11 @@ footer {
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.no-image-placeholder {
+    width: 100%;
+    height: 100%;
 }
 /* Dashboard report card images */
 .dashboard-content .item-card-image {
@@ -830,4 +837,174 @@ footer {
     margin-top: 8px;
     color: #64748b;
     font-size: 13px;
+}
+
+/* Search and Filter Section */
+.search-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 20px;
+    align-items: end;
+    padding: 25px;
+    margin: 30px 0;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.search-filter-form .form-group {
+    margin-bottom: 0;
+}
+
+.search-filter-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.search-filter-form input,
+.search-filter-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    font-size: 14px;
+    color: #334155;
+}
+
+.search-filter-form input:focus,
+.search-filter-form select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.search-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.search-filter-actions button,
+.search-filter-actions a {
+    min-height: 44px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.search-filter-actions .primary-button {
+    background-color: #2563eb;
+    color: white;
+}
+
+.search-filter-actions .primary-button:hover {
+    background-color: #1d4ed8;
+}
+
+.search-filter-actions .secondary-button {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.search-filter-actions .secondary-button:hover {
+    background-color: #cbd5e1;
+}
+
+/* Responsive Search and Filters */
+@media (max-width: 768px) {
+    .search-filter-form {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .search-filter-actions {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-filter-actions button,
+    .search-filter-actions a {
+        width: 100%;
+    }
+}
+
+/* No Search Results */
+.no-results {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 45px 30px;
+    text-align: center;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.no-results h2 {
+    margin-bottom: 15px;
+    color: #1e293b;
+    font-size: 24px;
+}
+
+.no-results p {
+    max-width: 550px;
+    margin: 0 auto 25px;
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.no-results .primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 24px;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.no-results .primary-button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .no-results {
+        margin: 25px 10px;
+        padding: 30px 20px;
+    }
+
+    .no-results h2 {
+        font-size: 20px;
+    }
+
+    .no-results .primary-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }

@@ -7,6 +7,7 @@ from functools import wraps
 import os
 import uuid
 from werkzeug.utils import secure_filename
+from sqlalchemy import or_
 main = Blueprint("main", __name__)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
@@ -79,31 +80,82 @@ def items():
     )
 
 
+
 @main.route("/lost-items")
 def lost_items():
-    lost = Item.query.filter_by(
-        report_type="Lost"
-    ).order_by(Item.created_at.desc()).all()
+    search = request.args.get("search", "").strip()
+    category = request.args.get("category", "").strip()
+    location = request.args.get("location", "").strip()
+
+    query = Item.query.filter_by(report_type="Lost")
+
+    # Search in the item title or description
+    if search:
+        search_term = f"%{search}%"
+        query = query.filter(
+            or_(
+                Item.title.ilike(search_term),
+                Item.description.ilike(search_term)
+            )
+        )
+
+    # Filter by category
+    if category:
+        query = query.filter(Item.category == category)
+
+    # Filter by location
+    if location:
+        query = query.filter(Item.location.ilike(f"%{location}%"))
+
+    lost = query.order_by(Item.created_at.desc()).all()
 
     return render_template(
         "items.html",
         items=lost,
         page_title="Lost Items",
-        page_description="Browse items that people in our community have lost."
+        page_description="Browse items that people in our community have lost.",
+        search=search,
+        selected_category=category,
+        selected_location=location
     )
 
 
 @main.route("/found-items")
 def found_items():
-    found = Item.query.filter_by(
-        report_type="Found"
-    ).order_by(Item.created_at.desc()).all()
+    search = request.args.get("search", "").strip()
+    category = request.args.get("category", "").strip()
+    location = request.args.get("location", "").strip()
+
+    query = Item.query.filter_by(report_type="Found")
+
+    # Search in the item title or description
+    if search:
+        search_term = f"%{search}%"
+        query = query.filter(
+            or_(
+                Item.title.ilike(search_term),
+                Item.description.ilike(search_term)
+            )
+        )
+
+    # Filter by category
+    if category:
+        query = query.filter(Item.category == category)
+
+    # Filter by location
+    if location:
+        query = query.filter(Item.location.ilike(f"%{location}%"))
+
+    found = query.order_by(Item.created_at.desc()).all()
 
     return render_template(
         "items.html",
         items=found,
         page_title="Found Items",
-        page_description="Browse items that people in our community have found."
+        page_description="Browse items that people in our community have found.",
+        search=search,
+        selected_category=category,
+        selected_location=location
     )
 
 @main.route("/items/<int:item_id>")

@@ -10,6 +10,54 @@
 
     <p>{{ page_description }}</p>
 
+<form class="search-filter-form" method="GET" action="{{ request.path }}">
+
+    <div class="form-group">
+        <label for="search">Search Items</label>
+        <input
+            type="search"
+            id="search"
+            name="search"
+            placeholder="Search by title or description..."
+            value="{{ search or '' }}"
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+            <option value="">All Categories</option>
+            <option value="Electronics" {% if selected_category == "Electronics" %}selected{% endif %}>Electronics</option>
+            <option value="Accessories" {% if selected_category == "Accessories" %}selected{% endif %}>Accessories</option>
+            <option value="Bags" {% if selected_category == "Bags" %}selected{% endif %}>Bags</option>
+            <option value="Clothing" {% if selected_category == "Clothing" %}selected{% endif %}>Clothing</option>
+            <option value="Documents" {% if selected_category == "Documents" %}selected{% endif %}>Documents</option>
+            <option value="Other" {% if selected_category == "Other" %}selected{% endif %}>Other</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="location">Location</label>
+        <input
+            type="text"
+            id="location"
+            name="location"
+            placeholder="Enter a location..."
+            value="{{ selected_location or '' }}"
+        >
+    </div>
+
+    <div class="search-filter-actions">
+        <button type="submit" class="primary-button">Search & Filter</button>
+        <a href="{{ request.path }}" class="secondary-button">Clear Filters</a>
+    </div>
+
+</form>
+
+
+   
+{% if items %}
+
     <div class="items-container">
 
         {% for item in items %}
@@ -17,26 +65,71 @@
         <div class="item-card">
 
             <span class="item-type">{{ item.report_type }}</span>
-            {% if item.image_filename %}
-    <div class="item-card-image">
-        <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}"
-             alt="{{ item.title }}">
-    </div>
-{% endif %}
+
+            <div class="item-card-image">
+                {% if item.image_filename %}
+                    <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}"
+                         alt="{{ item.title }}">
+                {% else %}
+                    <div class="no-image-placeholder"></div>
+                {% endif %}
+            </div>
 
             <h2>{{ item.title }}</h2>
 
             <p>Category: {{ item.category }}</p>
 
             <p>Location: {{ item.location }}</p>
-            <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="details-link">
+
+            <a href="{{ url_for('main.item_detail', item_id=item.id) }}"
+               class="details-link">
                 View Details →
             </a>
+
         </div>
 
         {% endfor %}
 
     </div>
+
+{% else %}
+
+    {% if page_title == "Found Items" %}
+
+        <div class="no-results">
+            <h2>No Found Items Matching Your Search</h2>
+            <p>
+                We couldn't find any found-item reports matching your search.
+                Have you found something that hasn't been reported yet?
+                Help its owner by submitting a report!
+            </p>
+
+            <a href="{{ url_for('main.report', report_type='Found') }}"
+               class="primary-button">
+                Report a Found Item
+            </a>
+        </div>
+
+    {% else %}
+
+        <div class="no-results">
+            <h2>No Lost Items Matching Your Search</h2>
+            <p>
+                We couldn't find any lost-item reports matching your search.
+                Don't lose hope! If you've lost something, you can submit
+                a report to help others identify it.
+            </p>
+
+            <a href="{{ url_for('main.report', report_type='Lost') }}"
+               class="primary-button">
+                Report a Lost Item
+            </a>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 
 </section>
 
