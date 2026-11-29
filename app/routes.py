@@ -1,7 +1,7 @@
 from datetime import date
-from flask import Blueprint, render_template, request, session, redirect, url_for, current_app, send_from_directory
+from flask import Blueprint, render_template, request, session, redirect, url_for, current_app, send_from_directory, flash
 from app import db
-from app.models import User, Item
+from app.models import User, Item, Claim
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import os
@@ -170,8 +170,94 @@ def item_detail(item_id):
 
 
 
+@main.route("/items/<int:item_id>/claim", methods=["POST"])
+@login_required
+def submit_claim(item_id):
+
+    item = db.session.get(Item, item_id)
+
+    if item is None:
+        return "Item not found", 404
+
+    # Only Found Items can receive ownership claims
+    if item.report_type != "Found":
+        return "You can only claim a found item.", 400
+
+    claimant_id = session["user_id"]
+
+    # Prevent users from claiming their own reports
+    if item.user_id == claimant_id:
+        return "You cannot claim your own report.", 403
+
+    # Prevent duplicate claims
+    existing_claim = Claim.query.filter_by(
+        item_id=item.id,
+        claimant_id=claimant_id
+    ).first()
+
+  
+    if existing_claim:
+        flash(
+            "You have already submitted a claim for this item.",
+            "error"
+        )
+        return redirect(url_for("main.item_detail", item_id=item.id))
 
 
+    # Get the ownership explanation
+    message = request.form.get("message", "").strip()
+
+    if not message:
+        return "Please explain why this item belongs to you.", 400
+
+    # Create the new claim
+    new_claim = Claim(
+        item_id=item.id,
+        claimant_id=claimant_id,
+        message=message,
+        status="Pending"
+    )
+
+    db.session.add(new_claim)
+    db.session.commit()
+    flash("Your ownership claim was submitted successfully! It is now pending review.", "success")
+    return redirect(url_for("main.item_detail", item_id=item.id))
+@main.route("/claims/<int:claim_id>/<action>", methods=["POST"])
+@login_required
+def review_claim(claim_id, action):
+
+    claim = db.session.get(Claim, claim_id)
+
+    if claim is None:
+        return "Claim not found", 404
+
+    # Only the owner of the found item can review its claims
+    if claim.item.user_id != session["user_id"]:
+        return "You are not allowed to review this claim.", 403
+
+    # Only pending claims can be reviewed
+    if claim.status != "Pending":
+        flash("This claim has already been reviewed.", "error")
+        return redirect(url_for("main.dashboard"))
+
+    # Accept or reject the claim
+    if action == "accept":
+        claim.status = "Accepted"
+        claim.item.status = "Claimed"
+
+        flash("Ownership claim accepted successfully!", "success")
+
+    elif action == "reject":
+        claim.status = "Rejected"
+
+        flash("Ownership claim rejected.", "success")
+
+    else:
+        return "Invalid action.", 400
+
+    db.session.commit()
+
+    return redirect(url_for("main.dashboard"))
 @main.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_item(item_id):
@@ -510,15 +596,31 @@ def dashboard():
         session.clear()
         return redirect(url_for("main.login"))
 
-    # Retrieve reports belonging to this user
+    # Get the user's reports
     user_items = Item.query.filter_by(
         user_id=user.id
     ).order_by(Item.created_at.desc()).all()
 
+    # Get claims submitted by this user
+    submitted_claims = Claim.query.filter_by(
+        claimant_id=user.id
+    ).order_by(Claim.created_at.desc()).all()
+
+    # Get claims submitted on this user's items
+    incoming_claims = (
+        Claim.query
+        .join(Item)
+        .filter(Item.user_id == user.id)
+        .order_by(Claim.created_at.desc())
+        .all()
+    )
+
     return render_template(
         "dashboard.html",
         user=user,
-        items=user_items
+        items=user_items,
+        submitted_claims=submitted_claims,
+        incoming_claims=incoming_claims
     )
 @main.route("/logout")
 @login_required

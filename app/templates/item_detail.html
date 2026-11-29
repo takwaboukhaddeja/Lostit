@@ -28,6 +28,67 @@
 
         <p><strong>Location:</strong> {{ item.location }}</p>
 
+        {% if item.report_type == "Found" %}
+
+    {% if session.get("user_id") %}
+
+        {% if session.get("user_id") != item.user_id %}
+
+            <div class="claim-section">
+                <h2>Is This Your Lost Item?</h2>
+
+                <p>
+                    If you believe this item belongs to you,
+                    explain how you can identify it.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('main.submit_claim', item_id=item.id) }}"
+                    class="claim-form"
+                >
+
+                    <div class="form-group">
+                        <label for="message">
+                            Explain Why This Item Belongs to You
+                        </label>
+
+                        <textarea
+                            id="message"
+                            name="message"
+                            rows="5"
+                            placeholder="Describe details that can help verify your ownership..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Submit Ownership Claim
+                    </button>
+
+                </form>
+            </div>
+
+        {% else %}
+
+            <p>This is your report. You cannot claim your own item.</p>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="claim-section">
+            <h2>Is This Your Lost Item?</h2>
+            <p>Please log in to submit an ownership claim.</p>
+
+            <a href="{{ url_for('main.login') }}" class="primary-button">
+                Log In to Claim
+            </a>
+        </div>
+
+    {% endif %}
+
+{% endif %}
         <a href="{{ url_for('main.items') }}" class="back-link">
             ← Back to items
         </a>

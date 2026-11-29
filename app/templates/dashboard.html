@@ -95,9 +95,61 @@
 
         {% endif %}
 
-        <h2>My Claims</h2>
+       <!-- My Submitted Claims -->
+<div class="claims-section">
+    <h2>My Submitted Claims</h2>
 
-        <p>You don't have any claims yet.</p>
+    {% if submitted_claims %}
+        {% for claim in submitted_claims %}
+            <div class="claim-card">
+                <h3>{{ claim.item.title }}</h3>
+                <p><strong>Your explanation:</strong> {{ claim.message }}</p>
+                <p><strong>Status:</strong> {{ claim.status }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>You haven't submitted any ownership claims yet.</p>
+    {% endif %}
+</div>
+
+<!-- Claims on My Found Items -->
+<div class="claims-section">
+    <h2>Claims on My Found Items</h2>
+
+    {% if incoming_claims %}
+        {% for claim in incoming_claims %}
+            <div class="claim-card">
+                <h3>{{ claim.item.title }}</h3>
+                <p><strong>Claimant:</strong> {{ claim.claimant.username }}</p>
+                <p><strong>Ownership explanation:</strong> {{ claim.message }}</p>
+                <p><strong>Status:</strong> {{ claim.status }}</p>
+                {% if claim.status == "Pending" %}
+    <div class="claim-review-actions">
+
+        <form method="POST"
+              action="{{ url_for('main.review_claim', claim_id=claim.id, action='accept') }}"
+              onsubmit="return confirm('Are you sure you want to accept this claim?');">
+            <button type="submit" class="accept-claim-button">
+                Accept Claim
+            </button>
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('main.review_claim', claim_id=claim.id, action='reject') }}"
+              onsubmit="return confirm('Are you sure you want to reject this claim?');">
+            <button type="submit" class="reject-claim-button">
+                Reject Claim
+            </button>
+        </form>
+
+    </div>
+{% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No one has submitted a claim on your found items yet.</p>
+    {% endif %}
+</div>
 
     </div>
 
