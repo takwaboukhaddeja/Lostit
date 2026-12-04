@@ -1,6 +1,7 @@
 
 from datetime import datetime
 from app import db
+from datetime import datetime, timezone
 
 
 # USER MODEL
@@ -37,7 +38,10 @@ class Item(db.Model):
     event_date = db.Column(db.Date, nullable=False)
     status = db.Column(db.String(30), default="Open")
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(
+    db.DateTime(timezone=True),
+    default=lambda: datetime.now(timezone.utc)
+)
 
     # Relationships
     owner = db.relationship("User", back_populates="items")
@@ -58,7 +62,10 @@ class Claim(db.Model):
     message = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(30), default="Pending")
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(
+    db.DateTime(timezone=True),
+    default=lambda: datetime.now(timezone.utc)
+)
 
     # Relationships
     item = db.relationship("Item", back_populates="claims")
