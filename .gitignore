@@ -14,3 +14,10 @@ instance/*.db
 # Uploaded images
 uploads/*
 !uploads/.gitkeep
+
+# Pytest cache
+.pytest_cache/
+
+# Environment-specific files
+.env.*
+!.env.example

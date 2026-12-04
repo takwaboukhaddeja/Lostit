@@ -9,6 +9,7 @@ import uuid
 from app.matching import find_matches
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_
+from PIL import Image, UnidentifiedImageError
 main = Blueprint("main", __name__)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
@@ -18,6 +19,36 @@ def allowed_file(filename):
         "." in filename
         and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
+
+def is_valid_image(image_file, filename):
+    if not allowed_file(filename):
+        return False
+
+    extension = filename.rsplit(".", 1)[1].lower()
+
+    expected_formats = {
+        "jpg": "JPEG",
+        "jpeg": "JPEG",
+        "png": "PNG",
+        "webp": "WEBP"
+    }
+
+    try:
+        image_file.stream.seek(0)
+
+        with Image.open(image_file.stream) as img:
+            if img.format != expected_formats[extension]:
+                return False
+
+            img.verify()
+
+        image_file.stream.seek(0)
+        return True
+
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        image_file.stream.seek(0)
+        return False
+
 
 def login_required(route_function):
     @wraps(route_function)
@@ -454,12 +485,12 @@ def report():
 
         if image_file and image_file.filename:
 
-            if not allowed_file(image_file.filename):
-                return render_template(
-                    "report.html",
-                    error_message="Invalid image format. Please use JPG, JPEG, PNG, or WEBP.",
-                    selected_type=report_type
-                )
+            if not is_valid_image(image_file, image_file.filename):
+              return render_template(
+               "report.html",
+                error_message="Invalid image format. Please use JPG, JPEG, PNG, or WEBP.",
+                selected_type=report_type
+            )
 
             original_filename = secure_filename(image_file.filename)
             file_extension = original_filename.rsplit(".", 1)[1].lower()

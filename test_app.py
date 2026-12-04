@@ -2,6 +2,7 @@ import pytest
 from app.models import User, Item, Claim
 from app import create_app, db
 from io import BytesIO
+from PIL import Image
 def test_home_page_loads(client):
     response = client.get("/")
 
@@ -2024,3 +2025,170 @@ def test_review_nonexistent_claim_returns_404(client):
     response = client.post("/claims/99999/accept")
 
     assert response.status_code == 404
+
+
+def test_report_rejects_fake_jpeg_image(client, app):
+
+    # Register a user
+    client.post(
+        "/register",
+        data={
+            "username": "fakeimageuser",
+            "email": "fakeimage@example.com",
+            "password": "Password123!",
+            "confirm_password": "Password123!"
+        }
+    )
+
+    # Log in
+    client.post(
+        "/login",
+        data={
+            "email": "fakeimage@example.com",
+            "password": "Password123!"
+        }
+    )
+
+    # Submit fake image content with a .jpg extension
+    response = client.post(
+        "/report",
+        data={
+            "report_type": "Lost",
+            "title": "Fake Image Test",
+            "category": "Electronics",
+            "description": "Testing fake image rejection.",
+            "color": "Black",
+            "location": "Library",
+            "event_date": "2026-12-02",
+            "image": (
+                BytesIO(b"This is not a real image"),
+                "fake.jpg"
+            )
+        },
+        content_type="multipart/form-data"
+    )
+
+    assert response.status_code == 200
+    assert b"Invalid image format" in response.data
+
+    # Verify no item was saved
+    with app.app_context():
+        item = Item.query.filter_by(
+            title="Fake Image Test"
+        ).first()
+
+        assert item is None
+
+
+def test_report_accepts_valid_jpeg_image(client, app):
+
+    # Register a user
+    client.post(
+        "/register",
+        data={
+            "username": "validimageuser",
+            "email": "validimage@example.com",
+            "password": "Password123!",
+            "confirm_password": "Password123!"
+        }
+    )
+
+    # Log in
+    client.post(
+        "/login",
+        data={
+            "email": "validimage@example.com",
+            "password": "Password123!"
+        }
+    )
+
+    # Generate a genuine JPEG image in memory
+    image_bytes = BytesIO()
+
+    image = Image.new("RGB", (100, 100), color="red")
+    image.save(image_bytes, format="JPEG")
+    image_bytes.seek(0)
+
+    # Submit the report
+    response = client.post(
+        "/report",
+        data={
+            "report_type": "Lost",
+            "title": "Valid JPEG Test",
+            "category": "Electronics",
+            "description": "Testing valid JPEG upload.",
+            "color": "Red",
+            "location": "Library",
+            "event_date": "2026-12-02",
+            "image": (
+                image_bytes,
+                "valid.jpg"
+            )
+        },
+        content_type="multipart/form-data"
+    )
+
+    assert response.status_code == 200
+    assert b"Your report was successfully saved!" in response.data
+
+    # Verify the item was saved with an image filename
+    with app.app_context():
+        item = Item.query.filter_by(
+            title="Valid JPEG Test"
+        ).first()
+
+        assert item is not None
+        assert item.image_filename is not None
+        assert item.image_filename.endswith(".jpg")
+
+
+def test_report_rejects_mismatched_image_extension(client):
+
+    # Register a user
+    client.post(
+        "/register",
+        data={
+            "username": "mismatchuser",
+            "email": "mismatch@example.com",
+            "password": "Password123!",
+            "confirm_password": "Password123!"
+        }
+    )
+
+    # Log in
+    client.post(
+        "/login",
+        data={
+            "email": "mismatch@example.com",
+            "password": "Password123!"
+        }
+    )
+
+    # Generate a real PNG image
+    image_bytes = BytesIO()
+    image = Image.new("RGB", (100, 100), color="blue")
+    image.save(image_bytes, format="PNG")
+    image_bytes.seek(0)
+
+    # Give the PNG image a JPEG extension
+    response = client.post(
+        "/report",
+        data={
+            "report_type": "Lost",
+            "title": "Mismatched Image Test",
+            "category": "Electronics",
+            "description": "Testing extension mismatch.",
+            "color": "Blue",
+            "location": "Library",
+            "event_date": "2026-12-02",
+            "image": (
+                image_bytes,
+                "wrong.jpg"
+            )
+        },
+        content_type="multipart/form-data"
+    )
+
+    assert response.status_code == 200
+    assert b"Invalid image format" in response.data
+

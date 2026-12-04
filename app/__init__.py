@@ -1,4 +1,4 @@
-
+import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
@@ -7,7 +7,10 @@ db = SQLAlchemy()
 
 def create_app(test_config=None):
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = "dev-only-change-this-before-deployment"
+    app.config["SECRET_KEY"] = os.environ.get(
+    "SECRET_KEY",
+    "temporary-development-key-change-me"
+)
 
 
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lostit.db"
