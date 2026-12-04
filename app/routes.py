@@ -6,6 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import os
 import uuid
+from app.matching import find_matches
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_
 main = Blueprint("main", __name__)
@@ -166,7 +167,17 @@ def item_detail(item_id):
     if item is None:
         return "Item not found", 404
 
-    return render_template("item_detail.html", item=item)
+    matches = []
+
+    # Find potential matches for Lost Items
+    if item.report_type == "Lost":
+        matches = find_matches(item)
+
+    return render_template(
+        "item_detail.html",
+        item=item,
+        matches=matches
+    )
 
 
 
@@ -182,6 +193,10 @@ def submit_claim(item_id):
     # Only Found Items can receive ownership claims
     if item.report_type != "Found":
         return "You can only claim a found item.", 400
+    # Prevent claims on items that are already claimed or resolved
+    if item.status != "Open":
+       flash("This item is no longer accepting ownership claims.", "error")
+       return redirect(url_for("main.item_detail", item_id=item.id))
 
     claimant_id = session["user_id"]
 
@@ -244,6 +259,16 @@ def review_claim(claim_id, action):
     if action == "accept":
         claim.status = "Accepted"
         claim.item.status = "Claimed"
+
+        # Reject all other pending claims for this item
+        other_claims = Claim.query.filter(
+          Claim.item_id == claim.item_id,
+          Claim.id != claim.id,
+          Claim.status == "Pending"
+        ).all()
+
+        for other_claim in other_claims:
+          other_claim.status = "Rejected"
 
         flash("Ownership claim accepted successfully!", "success")
 
@@ -601,6 +626,16 @@ def dashboard():
         user_id=user.id
     ).order_by(Item.created_at.desc()).all()
 
+    # Get potential matches for the user's Lost reports
+    potential_matches = {}
+
+    for item in user_items:
+        if item.report_type == "Lost":
+          matches = find_matches(item)
+
+          if matches:
+             potential_matches[item.id] = matches
+
     # Get claims submitted by this user
     submitted_claims = Claim.query.filter_by(
         claimant_id=user.id
@@ -620,7 +655,8 @@ def dashboard():
         user=user,
         items=user_items,
         submitted_claims=submitted_claims,
-        incoming_claims=incoming_claims
+        incoming_claims=incoming_claims,
+        potential_matches=potential_matches
     )
 @main.route("/logout")
 @login_required

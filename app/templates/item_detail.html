@@ -89,6 +89,94 @@
     {% endif %}
 
 {% endif %}
+
+        {% if item.report_type == "Lost" and session.get("user_id") == item.user_id %}
+
+            <div class="matches-section">
+                <h2>Potential Found Items</h2>
+
+                <p>
+                    We found these items that may match your lost report.
+                    Please review their details carefully.
+                </p>
+
+                {% if matches %}
+
+                    {% for match in matches %}
+
+                        <div class="match-card">
+
+                            <h3>{{ match["item"].title }}</h3>
+
+                           <div class="match-scores">
+
+    <div class="combined-score">
+        <span class="score-label">Overall Match</span>
+        <strong>{{ match["score"] }}%</strong>
+    </div>
+
+    {% if match["image_score"] is not none %}
+        <div class="image-score">
+            <span class="score-label">Image Similarity</span>
+            <strong>{{ match["image_score"] }}%</strong>
+        </div>
+    {% else %}
+        <div class="image-score unavailable">
+            <span class="score-label">Image Similarity</span>
+            <strong>Not available</strong>
+        </div>
+    {% endif %}
+
+</div>
+
+                            <p class="match-classification">
+    <strong>Classification:</strong>
+
+    <span class="classification-badge {{ match['classification']|lower|replace(' ', '-') }}">
+        {{ match["classification"] }}
+    </span>
+</p>
+
+                            <p>
+                                <strong>Category:</strong>
+                                {{ match["item"].category }}
+                            </p>
+
+                            <p>
+                                <strong>Color:</strong>
+                                {{ match["item"].color }}
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                {{ match["item"].location }}
+                            </p>
+
+                            <a
+                                href="{{ url_for('main.item_detail', item_id=match['item'].id) }}"
+                                class="primary-button"
+                            >
+                                View Found Item
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No potential matches found yet. Check again as new items are reported.</p>
+
+                {% endif %}
+
+                <p class="match-disclaimer">
+                    These are automatic suggestions, not confirmation of ownership.
+                </p>
+
+            </div>
+
+        {% endif %}
+
         <a href="{{ url_for('main.items') }}" class="back-link">
             ← Back to items
         </a>

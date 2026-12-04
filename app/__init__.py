@@ -5,17 +5,20 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = "dev-only-change-this-before-deployment"
 
-    # Database configuration
+
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lostit.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-    # Image upload configuration
+
     app.config["UPLOAD_FOLDER"] = "uploads"
     app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+    if test_config is not None:
+        app.config.update(test_config)
 
     # Initialize database
     db.init_app(app)
@@ -31,3 +34,8 @@ def create_app():
         db.create_all()
 
     return app
+
+create_app({
+    "TESTING": True,
+    "SQLALCHEMY_DATABASE_URI": "sqlite://"
+})

@@ -148,6 +148,123 @@
         {% endfor %}
     {% else %}
         <p>No one has submitted a claim on your found items yet.</p>
+    <!-- My Submitted Claims -->
+
+
+<!-- My Potential Matches -->
+<div class="matches-section dashboard-matches-section">
+
+    <h2>My Potential Matches</h2>
+    <p>Found reports that may match the items you've lost.</p>
+
+    {% if potential_matches %}
+
+        {% for item_id, matches in potential_matches.items() %}
+
+            {% set lost_item = items | selectattr("id", "equalto", item_id) | first %}
+
+            <div class="dashboard-lost-item">
+
+                <h3>Matches for: {{ lost_item.title }}</h3>
+
+     
+{% for match in matches %}
+
+    <div class="match-card">
+
+        <h3>{{ match["item"].title }}</h3>
+
+        <div class="match-scores">
+
+            <div class="combined-score">
+                <span class="score-label">Overall Match</span>
+                <strong>{{ match["score"] }}%</strong>
+            </div>
+
+            {% if match["image_score"] is not none %}
+                <div class="image-score">
+                    <span class="score-label">Image Similarity</span>
+                    <strong>{{ match["image_score"] }}%</strong>
+                </div>
+            {% else %}
+                <div class="image-score unavailable">
+                    <span class="score-label">Image Similarity</span>
+                    <strong>Not available</strong>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <p class="match-classification">
+            <strong>Classification:</strong>
+            <span class="classification-badge {{ match['classification']|lower|replace(' ', '-') }}">
+                {{ match["classification"] }}
+            </span>
+        </p>
+
+        <!-- Matching Breakdown -->
+        <div class="matching-breakdown">
+
+            <h4>Why this item matches</h4>
+
+            <div class="breakdown-row">
+                <span>Category</span>
+                <strong>{{ match["details"]["category"] }}/30</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Color</span>
+                <strong>{{ match["details"]["color"] }}/20</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Keywords</span>
+                <strong>{{ match["details"]["keywords"] }}/25</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Location</span>
+                <strong>{{ match["details"]["location"] }}/15</strong>
+            </div>
+
+            <div class="breakdown-row">
+                <span>Date</span>
+                <strong>{{ match["details"]["date"] }}/10</strong>
+            </div>
+
+        </div>
+
+        <p><strong>Category:</strong> {{ match["item"].category }}</p>
+        <p><strong>Color:</strong> {{ match["item"].color or "Not specified" }}</p>
+        <p><strong>Location:</strong> {{ match["item"].location }}</p>
+
+        <a href="{{ url_for('main.item_detail', item_id=match['item'].id) }}"
+           class="primary-button">
+            View Found Item
+        </a>
+
+    </div>
+
+{% endfor %}
+
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No potential matches have been found for your Lost reports yet.</p>
+
+    {% endif %}
+
+    <p class="match-disclaimer">
+        These suggestions are generated automatically using item details and image similarity.
+        They are not confirmation of ownership.
+    </p>
+
+</div>
+
     {% endif %}
 </div>
 
