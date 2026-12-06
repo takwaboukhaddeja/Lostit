@@ -3,273 +3,159 @@
 {% block title %}My Dashboard | Lostit{% endblock %}
 
 {% block content %}
-
 <section class="dashboard-section">
-
     <div class="dashboard-header">
         <div class="dashboard-welcome">
             <h1>Welcome Back, {{ user.username }}!</h1>
             <p>Manage your Lostit activity from one place.</p>
         </div>
-
-        <a href="{{ url_for('main.logout') }}" class="logout-button">
-            ↪ Log Out
-        </a>
     </div>
 
     <div class="dashboard-actions">
-
         <a href="{{ url_for('main.report') }}" class="dashboard-card">
             <h2>Report an Item</h2>
             <p>Report something you've lost or found.</p>
         </a>
-
         <a href="{{ url_for('main.items') }}" class="dashboard-card">
             <h2>Browse Items</h2>
             <p>Explore lost and found reports.</p>
         </a>
-
     </div>
 
     <div class="dashboard-content">
-
         <h2>My Recent Reports</h2>
-
         {% if items %}
-
-        <div class="items-container">
-
-            {% for item in items %}
-
-            <div class="item-card">
-
-                <span class="item-type">
-                    {{ item.report_type }}
-                </span>
-
-
-                <div class="item-card-image">
-                    {% if item.image_filename %}
-                    <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}" alt="{{ item.title }}">
-                    {% else %}
-                    <div class="no-image-placeholder"></div>
-                    {% endif %}
-                </div>
-
-                <h2>{{ item.title }}</h2>
-
-                <p>Category: {{ item.category }}</p>
-
-                <p>Location: {{ item.location }}</p>
-
-                <p>Date: {{ item.event_date.strftime('%d %B %Y') }}</p>
-
-                <p>Status: {{ item.status }}</p>
-
-                <div class="item-actions">
-
-                    <a href="{{ url_for('main.edit_item', item_id=item.id) }}" class="dashboard-action edit-action">
-                        Edit Report
-                    </a>
-
-                    <form method="POST" action="{{ url_for('main.delete_item', item_id=item.id) }}"
-                        onsubmit="return confirm('Are you sure you want to delete this report?');">
-
-                        <button type="submit" class="dashboard-action delete-action">
-                            Delete
-                        </button>
-
-                    </form>
-
-                </div>
-
+            <div class="items-container">
+                {% for item in items %}
+                    <article class="item-card">
+                        <span class="item-type {{ item.report_type|lower }}">{{ item.report_type }}</span>
+                        <div class="item-card-image">
+                            {% if item.image_filename %}
+                                <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}" alt="{{ item.title }}">
+                            {% else %}
+                                <div class="no-image-placeholder"></div>
+                            {% endif %}
+                        </div>
+                        <h2>{{ item.title }}</h2>
+                        <p>Category: {{ item.category }}</p>
+                        <p>Location: {{ item.location }}</p>
+                        <p>Date: {{ item.event_date.strftime('%d %B %Y') }}</p>
+                        <p>Status: {{ item.status }}</p>
+                        <div class="item-actions">
+                            <a href="{{ url_for('main.edit_item', item_id=item.id) }}" class="dashboard-action edit-action">Edit Report</a>
+                            <form method="POST" action="{{ url_for('main.delete_item', item_id=item.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this report?');">
+                                <button type="submit" class="dashboard-action delete-action">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
             </div>
-
-            {% endfor %}
-
-        </div>
-
         {% else %}
-
-        <p>You haven't submitted any reports yet.</p>
-
+            <p>You haven't submitted any reports yet.</p>
         {% endif %}
-
-       <!-- My Submitted Claims -->
-<div class="claims-section">
-    <h2>My Submitted Claims</h2>
-
-    {% if submitted_claims %}
-        {% for claim in submitted_claims %}
-            <div class="claim-card">
-                <h3>{{ claim.item.title }}</h3>
-                <p><strong>Your explanation:</strong> {{ claim.message }}</p>
-                <p><strong>Status:</strong> {{ claim.status }}</p>
-            </div>
-        {% endfor %}
-    {% else %}
-        <p>You haven't submitted any ownership claims yet.</p>
-    {% endif %}
-</div>
-
-<!-- Claims on My Found Items -->
-<div class="claims-section">
-    <h2>Claims on My Found Items</h2>
-
-    {% if incoming_claims %}
-        {% for claim in incoming_claims %}
-            <div class="claim-card">
-                <h3>{{ claim.item.title }}</h3>
-                <p><strong>Claimant:</strong> {{ claim.claimant.username }}</p>
-                <p><strong>Ownership explanation:</strong> {{ claim.message }}</p>
-                <p><strong>Status:</strong> {{ claim.status }}</p>
-                {% if claim.status == "Pending" %}
-    <div class="claim-review-actions">
-
-        <form method="POST"
-              action="{{ url_for('main.review_claim', claim_id=claim.id, action='accept') }}"
-              onsubmit="return confirm('Are you sure you want to accept this claim?');">
-            <button type="submit" class="accept-claim-button">
-                Accept Claim
-            </button>
-        </form>
-
-        <form method="POST"
-              action="{{ url_for('main.review_claim', claim_id=claim.id, action='reject') }}"
-              onsubmit="return confirm('Are you sure you want to reject this claim?');">
-            <button type="submit" class="reject-claim-button">
-                Reject Claim
-            </button>
-        </form>
-
-    </div>
-{% endif %}
-            </div>
-        {% endfor %}
-    {% else %}
-        <p>No one has submitted a claim on your found items yet.</p>
-    <!-- My Submitted Claims -->
-
-
-<!-- My Potential Matches -->
-<div class="matches-section dashboard-matches-section">
-
-    <h2>My Potential Matches</h2>
-    <p>Found reports that may match the items you've lost.</p>
-
-    {% if potential_matches %}
-
-        {% for item_id, matches in potential_matches.items() %}
-
-            {% set lost_item = items | selectattr("id", "equalto", item_id) | first %}
-
-            <div class="dashboard-lost-item">
-
-                <h3>Matches for: {{ lost_item.title }}</h3>
-
-     
-{% for match in matches %}
-
-    <div class="match-card">
-
-        <h3>{{ match["item"].title }}</h3>
-
-        <div class="match-scores">
-
-            <div class="combined-score">
-                <span class="score-label">Overall Match</span>
-                <strong>{{ match["score"] }}%</strong>
-            </div>
-
-            {% if match["image_score"] is not none %}
-                <div class="image-score">
-                    <span class="score-label">Image Similarity</span>
-                    <strong>{{ match["image_score"] }}%</strong>
-                </div>
-            {% else %}
-                <div class="image-score unavailable">
-                    <span class="score-label">Image Similarity</span>
-                    <strong>Not available</strong>
-                </div>
-            {% endif %}
-
-        </div>
-
-        <p class="match-classification">
-            <strong>Classification:</strong>
-            <span class="classification-badge {{ match['classification']|lower|replace(' ', '-') }}">
-                {{ match["classification"] }}
-            </span>
-        </p>
-
-        <!-- Matching Breakdown -->
-        <div class="matching-breakdown">
-
-            <h4>Why this item matches</h4>
-
-            <div class="breakdown-row">
-                <span>Category</span>
-                <strong>{{ match["details"]["category"] }}/30</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Color</span>
-                <strong>{{ match["details"]["color"] }}/20</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Keywords</span>
-                <strong>{{ match["details"]["keywords"] }}/25</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Location</span>
-                <strong>{{ match["details"]["location"] }}/15</strong>
-            </div>
-
-            <div class="breakdown-row">
-                <span>Date</span>
-                <strong>{{ match["details"]["date"] }}/10</strong>
-            </div>
-
-        </div>
-
-        <p><strong>Category:</strong> {{ match["item"].category }}</p>
-        <p><strong>Color:</strong> {{ match["item"].color or "Not specified" }}</p>
-        <p><strong>Location:</strong> {{ match["item"].location }}</p>
-
-        <a href="{{ url_for('main.item_detail', item_id=match['item'].id) }}"
-           class="primary-button">
-            View Found Item
-        </a>
-
     </div>
 
-{% endfor %}
-
-
-            </div>
-
-        {% endfor %}
-
-    {% else %}
-
-        <p>No potential matches have been found for your Lost reports yet.</p>
-
-    {% endif %}
-
-    <p class="match-disclaimer">
-        These suggestions are generated automatically using item details and image similarity.
-        They are not confirmation of ownership.
-    </p>
-
-</div>
-
-    {% endif %}
-</div>
-
+    <div class="claims-section">
+        <h2>My Submitted Claims</h2>
+        {% if submitted_claims %}
+            {% for claim in submitted_claims %}
+                <article class="claim-card">
+                    <h3>{{ claim.item.title }}</h3>
+                    <p><strong>Your explanation:</strong> {{ claim.message }}</p>
+                    <p><strong>Status:</strong> {{ claim.status }}</p>
+                    {% if claim.status in ["Accepted", "Rejected"] %}
+                        <form class="claim-contact-form" method="POST" action="{{ url_for('main.contact_finder', claim_id=claim.id) }}">
+                            <label for="contact-message-{{ claim.id }}">
+                                {% if claim.status == "Accepted" %}Contact the finder to arrange collection{% else %}Send the finder additional information{% endif %}
+                            </label>
+                            <textarea id="contact-message-{{ claim.id }}" name="message" maxlength="5000"
+                                      placeholder="Write a message to the finder..." required></textarea>
+                            <small>Your message will be sent privately. The finder's email address will not be shown.</small>
+                            <button type="submit" class="primary-button">Send Message to Finder</button>
+                        </form>
+                    {% else %}
+                        <p class="claim-pending-note">You can contact the finder here after your claim has been reviewed.</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <p>You haven't submitted any ownership claims yet.</p>
+        {% endif %}
     </div>
 
+    <div class="claims-section">
+        <h2>Claims on My Found Items</h2>
+        {% if incoming_claims %}
+            {% for claim in incoming_claims %}
+                <article class="claim-card">
+                    <h3>{{ claim.item.title }}</h3>
+                    <p><strong>Claimant:</strong> {{ claim.claimant.username }}</p>
+                    <p><strong>Ownership explanation:</strong> {{ claim.message }}</p>
+                    <p><strong>Status:</strong> {{ claim.status }}</p>
+                    {% if claim.status == "Pending" %}
+                        <div class="claim-review-actions">
+                            <form method="POST" action="{{ url_for('main.review_claim', claim_id=claim.id, action='accept') }}"
+                                  onsubmit="return confirm('Are you sure you want to accept this claim?');">
+                                <button type="submit" class="accept-claim-button">Accept Claim</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('main.review_claim', claim_id=claim.id, action='reject') }}"
+                                  onsubmit="return confirm('Are you sure you want to reject this claim?');">
+                                <button type="submit" class="reject-claim-button">Reject Claim</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <p>No one has submitted a claim on your found items yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="matches-section dashboard-matches-section">
+        <h2>My Potential Matches</h2>
+        <p>Found reports that may match the items you've lost.</p>
+        {% if potential_matches %}
+            {% for item_id, matches in potential_matches.items() %}
+                {% set lost_item = items | selectattr("id", "equalto", item_id) | first %}
+                {% if lost_item %}
+                    <div class="dashboard-lost-item">
+                        <h3>Matches for: {{ lost_item.title }}</h3>
+                        {% for match in matches %}
+                            <article class="match-card">
+                                <h3>{{ match["item"].title }}</h3>
+                                <div class="match-scores">
+                                    <div class="combined-score"><span class="score-label">Overall Match</span><strong>{{ match["score"] }}%</strong></div>
+                                    {% if match["image_score"] is not none %}
+                                        <div class="image-score"><span class="score-label">Image Similarity</span><strong>{{ match["image_score"] }}%</strong></div>
+                                    {% else %}
+                                        <div class="image-score unavailable"><span class="score-label">Image Similarity</span><strong>Not available</strong></div>
+                                    {% endif %}
+                                </div>
+                                <p class="match-classification"><strong>Classification:</strong>
+                                    <span class="classification-badge {{ match['classification']|lower|replace(' ', '-') }}">{{ match["classification"] }}</span>
+                                </p>
+                                <div class="matching-breakdown">
+                                    <h4>Why this item matches</h4>
+                                    <div class="breakdown-row"><span>Category</span><strong>{{ match["details"]["category"] }}/30</strong></div>
+                                    <div class="breakdown-row"><span>Color</span><strong>{{ match["details"]["color"] }}/20</strong></div>
+                                    <div class="breakdown-row"><span>Keywords</span><strong>{{ match["details"]["keywords"] }}/25</strong></div>
+                                    <div class="breakdown-row"><span>Location</span><strong>{{ match["details"]["location"] }}/15</strong></div>
+                                    <div class="breakdown-row"><span>Date</span><strong>{{ match["details"]["date"] }}/10</strong></div>
+                                </div>
+                                <p><strong>Category:</strong> {{ match["item"].category }}</p>
+                                <p><strong>Color:</strong> {{ match["item"].color or "Not specified" }}</p>
+                                <p><strong>Location:</strong> {{ match["item"].location }}</p>
+                                <a href="{{ url_for('main.item_detail', item_id=match['item'].id) }}" class="primary-button">View Found Item</a>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <p>No potential matches have been found for your Lost reports yet.</p>
+        {% endif %}
+        <p class="match-disclaimer">These suggestions are generated automatically using item details and image similarity. They are not confirmation of ownership.</p>
+    </div>
 </section>
-
 {% endblock %}

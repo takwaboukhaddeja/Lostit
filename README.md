@@ -1,9 +1,8 @@
-
 # Lostit – Smart Lost and Found Platform
 
 Lostit is a web-based lost and found platform designed to help people recover lost belongings and report found items.
 
-The platform allows users to publish lost or found item reports, search for items, submit ownership claims, and review claims securely.
+Users can publish lost or found item reports, search for belongings, submit ownership claims, and review claims securely.
 
 Lostit also includes a smart matching system that compares item details and images to identify potential matches between lost and found reports.
 
@@ -24,7 +23,7 @@ Lostit also includes a smart matching system that compares item details and imag
 
 ### Lost and Found Reports
 - Create lost and found item reports.
-- Upload images of reported items.
+- Upload and validate images.
 - Edit and delete your own reports.
 - Browse lost and found items.
 - Search and filter by keyword, category, and location.
@@ -49,7 +48,7 @@ Lostit also includes a smart matching system that compares item details and imag
 ### Testing
 - Automated tests using pytest.
 - Tests for authentication, item management, claims, and matching.
-- Error handling and validation tests.
+- Image validation and error-handling tests.
 
 ## Technologies Used
 
@@ -67,6 +66,7 @@ Lostit also includes a smart matching system that compares item details and imag
 ### Image Processing
 - OpenCV
 - NumPy
+- Pillow
 
 ### Testing
 - Pytest
@@ -77,8 +77,6 @@ Lostit also includes a smart matching system that compares item details and imag
 - GitHub
 
 ## Installation and Setup
-
-Follow these steps to run Lostit locally.
 
 ### 1. Clone the Repository
 
@@ -123,12 +121,11 @@ Open your browser and visit:
 
 http://127.0.0.1:5000
 
-
 ## Running Tests
 
-Lostit includes an automated test suite built with Pytest.
+Lostit includes an automated test suite built with pytest.
 
-To run all tests:
+Run all tests using:
 
 ```bash
 python -m pytest -v
@@ -144,8 +141,7 @@ The test suite covers:
 - Image comparison.
 - Input validation and error handling.
 
-All tests passed successfully during development.
-
+The existing development test suite has passed successfully.
 
 ## Project Structure
 
@@ -168,72 +164,4 @@ Lostit/
 │   │   ├── register.html
 │   │   └── report.html
 │   │
-│   └── static/
-│       ├── css/
-│       └── js/
-│
-├── instance/
-├── uploads/
-├── test_images/
-│
-├── run.py
-├── test_app.py
-├── test_matching.py
-├── test_matching_unit.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-### Important Files
-
-- `app/__init__.py` – Initializes the Flask application and database.
-- `app/models.py` – Defines the database models.
-- `app/routes.py` – Contains application routes and business logic.
-- `app/matching.py` – Implements the text-based matching system.
-- `app/image_matching.py` – Handles image comparison using OpenCV.
-- `run.py` – Starts the Flask application.
-- `test_app.py` – Tests application functionality.
-- `test_matching.py` and `test_matching_unit.py` – Test matching functionality.
-- `requirements.txt` – Lists project dependencies.
-
-
-### Important Files
-
-- `app/__init__.py` – Initializes the Flask application and database.
-- `app/models.py` – Defines the database models.
-- `app/routes.py` – Contains application routes and business logic.
-- `app/matching.py` – Implements the smart matching system.
-- `run.py` – Starts the Flask application.
-- `test_app.py` – Tests application functionality.
-- `test_matching_unit.py` – Tests the matching algorithms.
-- `requirements.txt` – Lists project dependencies.
-```
-
-## Privacy and Security
-
-Lostit is designed with user privacy in mind.
-
-- Passwords are securely hashed before being stored.
-- Users can only edit or delete their own item reports.
-- Only the owner of a found item can review its ownership claims.
-- Ownership explanations are submitted privately through the application.
-- Personal contact details and distinctive identifying information are not publicly exposed in item listings.
-
-## Project Status
-
-Lostit is an implemented full-stack web application.
-
-The current version includes:
-- User authentication and item management.
-- Ownership claims and review workflow.
-- Text-based smart matching.
-- OpenCV image comparison.
-- Automated testing with Pytest.
-
-Further improvements and features may be added in future versions.
-
-## Author
-
-Developed as a personal full-stack learning project.
-
+│  

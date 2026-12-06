@@ -10,6 +10,9 @@ from app.matching import find_matches
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_
 from PIL import Image, UnidentifiedImageError
+from email.message import EmailMessage
+import smtplib
+import ssl
 main = Blueprint("main", __name__)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
@@ -61,6 +64,50 @@ def login_required(route_function):
         return route_function(*args, **kwargs)
 
     return decorated_function
+def send_claim_contact_email(claim, claimant, message_text):
+    """Send a private claimant-to-finder message using configured SMTP."""
+    host = current_app.config.get("SMTP_HOST")
+    port = current_app.config.get("SMTP_PORT", 587)
+    username = current_app.config.get("SMTP_USERNAME")
+    password = current_app.config.get("SMTP_PASSWORD")
+    from_email = current_app.config.get("SMTP_FROM_EMAIL")
+
+    if not host or not from_email:
+        raise RuntimeError("Email sending is not configured.")
+
+    finder = claim.item.owner
+    email_message = EmailMessage()
+    email_message["From"] = from_email
+    email_message["To"] = finder.email
+    email_message["Reply-To"] = claimant.email
+    email_message["Subject"] = f"Lostit claim update: {claim.item.title}"
+    email_message.set_content(
+        f"Hello {finder.username},\n\n"
+        f"{claimant.username} has sent you a message about the {claim.status.lower()} "
+        f"ownership claim for your found-item report: {claim.item.title}.\n\n"
+        f"Message from {claimant.username}:\n{message_text}\n\n"
+        "You can reply directly to this email to contact the claimant.\n\n"
+        "This message was sent through Lostit."
+    )
+
+    if current_app.config.get("SMTP_USE_SSL"):
+        with smtplib.SMTP_SSL(
+            host, port, timeout=20, context=ssl.create_default_context()
+        ) as server:
+            if username and password:
+                server.login(username, password)
+            server.send_message(email_message)
+    else:
+        with smtplib.SMTP(host, port, timeout=20) as server:
+            server.ehlo()
+            if current_app.config.get("SMTP_USE_TLS", True):
+                server.starttls(context=ssl.create_default_context())
+                server.ehlo()
+            if username and password:
+                server.login(username, password)
+            server.send_message(email_message)
+
+
 def get_sample_items():
     return [
         {
@@ -314,6 +361,47 @@ def review_claim(claim_id, action):
     db.session.commit()
 
     return redirect(url_for("main.dashboard"))
+@main.route("/claims/<int:claim_id>/contact", methods=["POST"])
+@login_required
+def contact_finder(claim_id):
+    claim = db.session.get(Claim, claim_id)
+
+    if claim is None:
+        return "Claim not found", 404
+
+    # Only the claimant who owns this claim may contact the finder.
+    if claim.claimant_id != session["user_id"]:
+        return "You are not allowed to contact the finder for this claim.", 403
+
+    # Contact is available only after the finder has reviewed the claim.
+    if claim.status not in {"Accepted", "Rejected"}:
+        flash("You can contact the finder after your claim has been reviewed.", "error")
+        return redirect(url_for("main.dashboard"))
+
+    message_text = request.form.get("message", "").strip()
+    if not message_text:
+        flash("Please write a message before sending.", "error")
+        return redirect(url_for("main.dashboard"))
+
+    if len(message_text) > 5000:
+        flash("Your message is too long. Please keep it under 5,000 characters.", "error")
+        return redirect(url_for("main.dashboard"))
+
+    claimant = db.session.get(User, session["user_id"])
+    if claimant is None or claim.item.owner is None:
+        return "Account information could not be found.", 404
+
+    try:
+        send_claim_contact_email(claim, claimant, message_text)
+    except (smtplib.SMTPException, OSError, RuntimeError, ValueError):
+        current_app.logger.exception("Lostit claim contact email could not be sent.")
+        flash("Your message could not be sent. Please check the email settings and try again.", "error")
+        return redirect(url_for("main.dashboard"))
+
+    flash("Your message was sent privately to the finder.", "success")
+    return redirect(url_for("main.dashboard"))
+
+
 @main.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_item(item_id):
@@ -367,11 +455,11 @@ def edit_item(item_id):
         image = request.files.get("image")
 
         if image and image.filename:
-            if not allowed_file(image.filename):
+            if not is_valid_image(image, image.filename):
                 return render_template(
                     "edit_item.html",
                     item=item,
-                    error_message="Invalid image format. Please use JPG, PNG, or WEBP."
+                    error_message="Invalid image format. Please use a valid JPG, PNG, or WEBP image."
                 )
 
             image_filename = secure_filename(image.filename)
@@ -432,10 +520,18 @@ def delete_item(item_id):
     if item.user_id != session["user_id"]:
         return "You are not allowed to delete this report.", 403
 
-    # Delete the report from the database
+    # Delete the associated image file, if one exists.
+    if item.image_filename:
+        upload_folder = os.path.abspath(
+            os.path.join(current_app.root_path, "..", current_app.config["UPLOAD_FOLDER"])
+        )
+        image_path = os.path.join(upload_folder, os.path.basename(item.image_filename))
+        if os.path.isfile(image_path):
+            os.remove(image_path)
+
     db.session.delete(item)
     db.session.commit()
-
+    flash("Your report was deleted.", "success")
     return redirect(url_for("main.dashboard"))
 
 

@@ -1,188 +1,87 @@
-
 {% extends "base.html" %}
 
-{% block title %}Item Details | Lostit{% endblock %}
+{% block title %}{{ item.title }} | Lostit{% endblock %}
 
 {% block content %}
-
 <section class="item-detail-section">
-
     <div class="item-detail-card">
+        <span class="item-type {{ item.report_type|lower }}">{{ item.report_type }}</span>
 
-        <span class="item-type">
-            {{ item.report_type }}
-        </span>
         {% if item.image_filename %}
-    <div class="item-detail-image">
-        <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}"
-             alt="{{ item.title }}">
-    </div>
-{% endif %}
-        <h1>{{ item.title }}</h1>
-
-        <p><strong>Category:</strong> {{ item.category }}</p>
-
-        <p><strong>Description:</strong> {{ item.description }}</p>
-
-        <p><strong>Color:</strong> {{ item.color }}</p>
-
-        <p><strong>Location:</strong> {{ item.location }}</p>
-
-        {% if item.report_type == "Found" %}
-
-    {% if session.get("user_id") %}
-
-        {% if session.get("user_id") != item.user_id %}
-
-            <div class="claim-section">
-                <h2>Is This Your Lost Item?</h2>
-
-                <p>
-                    If you believe this item belongs to you,
-                    explain how you can identify it.
-                </p>
-
-                <form
-                    method="POST"
-                    action="{{ url_for('main.submit_claim', item_id=item.id) }}"
-                    class="claim-form"
-                >
-
-                    <div class="form-group">
-                        <label for="message">
-                            Explain Why This Item Belongs to You
-                        </label>
-
-                        <textarea
-                            id="message"
-                            name="message"
-                            rows="5"
-                            placeholder="Describe details that can help verify your ownership..."
-                            required
-                        ></textarea>
-                    </div>
-
-                    <button type="submit" class="primary-button">
-                        Submit Ownership Claim
-                    </button>
-
-                </form>
+            <div class="item-detail-image">
+                <img src="{{ url_for('main.uploaded_file', filename=item.image_filename) }}" alt="{{ item.title }}">
             </div>
-
-        {% else %}
-
-            <p>This is your report. You cannot claim your own item.</p>
-
         {% endif %}
 
-    {% else %}
+        <h1>{{ item.title }}</h1>
+        <p><strong>Category:</strong> {{ item.category }}</p>
+        <p><strong>Description:</strong> {{ item.description }}</p>
+        <p><strong>Color:</strong> {{ item.color or "Not specified" }}</p>
+        <p><strong>Location:</strong> {{ item.location }}</p>
+        <p><strong>Date:</strong> {{ item.event_date.strftime('%d %B %Y') }}</p>
 
-        <div class="claim-section">
-            <h2>Is This Your Lost Item?</h2>
-            <p>Please log in to submit an ownership claim.</p>
-
-            <a href="{{ url_for('main.login') }}" class="primary-button">
-                Log In to Claim
-            </a>
-        </div>
-
-    {% endif %}
-
-{% endif %}
+        {% if item.report_type == "Found" and item.status == "Open" %}
+            {% if session.get("user_id") %}
+                {% if session.get("user_id") != item.user_id %}
+                    <div class="claim-section">
+                        <h2>Is This Your Lost Item?</h2>
+                        <p>If you believe this item belongs to you, explain how you can identify it. Avoid posting private identifying details publicly.</p>
+                        <form method="POST" action="{{ url_for('main.submit_claim', item_id=item.id) }}" class="claim-form">
+                            <div class="form-group">
+                                <label for="message">Explain Why This Item Belongs to You</label>
+                                <textarea id="message" name="message" rows="5" maxlength="5000"
+                                          placeholder="Describe details that can help verify your ownership..." required></textarea>
+                            </div>
+                            <button type="submit" class="primary-button">Submit Ownership Claim</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <p>This is your report. You cannot claim your own item.</p>
+                {% endif %}
+            {% else %}
+                <div class="claim-section">
+                    <h2>Is This Your Lost Item?</h2>
+                    <p>Please log in to submit an ownership claim.</p>
+                    <a href="{{ url_for('main.login') }}" class="primary-button">Log In to Claim</a>
+                </div>
+            {% endif %}
+        {% elif item.report_type == "Found" %}
+            <p class="claim-pending-note">This item is no longer accepting new ownership claims.</p>
+        {% endif %}
 
         {% if item.report_type == "Lost" and session.get("user_id") == item.user_id %}
-
             <div class="matches-section">
                 <h2>Potential Found Items</h2>
-
-                <p>
-                    We found these items that may match your lost report.
-                    Please review their details carefully.
-                </p>
-
+                <p>These reports may match your lost item. Review their details carefully.</p>
                 {% if matches %}
-
                     {% for match in matches %}
-
                         <div class="match-card">
-
                             <h3>{{ match["item"].title }}</h3>
-
-                           <div class="match-scores">
-
-    <div class="combined-score">
-        <span class="score-label">Overall Match</span>
-        <strong>{{ match["score"] }}%</strong>
-    </div>
-
-    {% if match["image_score"] is not none %}
-        <div class="image-score">
-            <span class="score-label">Image Similarity</span>
-            <strong>{{ match["image_score"] }}%</strong>
-        </div>
-    {% else %}
-        <div class="image-score unavailable">
-            <span class="score-label">Image Similarity</span>
-            <strong>Not available</strong>
-        </div>
-    {% endif %}
-
-</div>
-
-                            <p class="match-classification">
-    <strong>Classification:</strong>
-
-    <span class="classification-badge {{ match['classification']|lower|replace(' ', '-') }}">
-        {{ match["classification"] }}
-    </span>
-</p>
-
-                            <p>
-                                <strong>Category:</strong>
-                                {{ match["item"].category }}
+                            <div class="match-scores">
+                                <div class="combined-score"><span class="score-label">Overall Match</span><strong>{{ match["score"] }}%</strong></div>
+                                {% if match["image_score"] is not none %}
+                                    <div class="image-score"><span class="score-label">Image Similarity</span><strong>{{ match["image_score"] }}%</strong></div>
+                                {% else %}
+                                    <div class="image-score unavailable"><span class="score-label">Image Similarity</span><strong>Not available</strong></div>
+                                {% endif %}
+                            </div>
+                            <p class="match-classification"><strong>Classification:</strong>
+                                <span class="classification-badge {{ match['classification']|lower|replace(' ', '-') }}">{{ match["classification"] }}</span>
                             </p>
-
-                            <p>
-                                <strong>Color:</strong>
-                                {{ match["item"].color }}
-                            </p>
-
-                            <p>
-                                <strong>Location:</strong>
-                                {{ match["item"].location }}
-                            </p>
-
-                            <a
-                                href="{{ url_for('main.item_detail', item_id=match['item'].id) }}"
-                                class="primary-button"
-                            >
-                                View Found Item
-                            </a>
-
+                            <p><strong>Category:</strong> {{ match["item"].category }}</p>
+                            <p><strong>Color:</strong> {{ match["item"].color or "Not specified" }}</p>
+                            <p><strong>Location:</strong> {{ match["item"].location }}</p>
+                            <a href="{{ url_for('main.item_detail', item_id=match['item'].id) }}" class="primary-button">View Found Item</a>
                         </div>
-
                     {% endfor %}
-
                 {% else %}
-
                     <p>No potential matches found yet. Check again as new items are reported.</p>
-
                 {% endif %}
-
-                <p class="match-disclaimer">
-                    These are automatic suggestions, not confirmation of ownership.
-                </p>
-
+                <p class="match-disclaimer">These are automatic suggestions, not confirmation of ownership.</p>
             </div>
-
         {% endif %}
 
-        <a href="{{ url_for('main.items') }}" class="back-link">
-            ← Back to items
-        </a>
-
+        <a href="{{ url_for('main.items') }}" class="back-link">&larr; Back to items</a>
     </div>
-
 </section>
-
 {% endblock %}
